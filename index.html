@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Job Requirement Portal – Candidate Registration</title>
+<!-- Paste your Google Apps Script Web App URL in SHEET_URL (see README.md) -->
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--teal:#0b4f54;--teal2:#0f6b72;--bg:#e8f1f1;--card:#fff;--text:#12292b;--muted:#5b7274;--line:#c5d6d7;--err:#c62828;--ok:#1b7f4b;--inp:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#082f33;--card:#0d3f44;--text:#f3fafa;--muted:#a9c7c9;--line:#2b6468;--inp:#0a3438;--err:#ff8a80;--ok:#6fe3a5;--teal2:#14919a}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,Arial,sans-serif;line-height:1.5}
+header{background:var(--teal);color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:1.5rem}header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+main{max-width:760px;margin:-18px auto 32px;padding:0 14px}
+form{background:var(--card);border-radius:14px;padding:24px;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+h2{font-size:1rem;color:var(--teal2);margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);text-transform:uppercase;letter-spacing:.05em}
+h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+label span{color:var(--err)}
+input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font:inherit;background:var(--inp);color:var(--text)}
+input:focus,select:focus{outline:none;border-color:var(--teal2);box-shadow:0 0 0 3px rgba(15,107,114,.25)}
+.field.bad input,.field.bad select,.field.bad .drop{border-color:var(--err)}
+.field.good input,.field.good select{border-color:var(--ok)}
+.msg{font-size:.8rem;color:var(--err);min-height:1.1em;margin-top:3px}
+.hint{font-size:.78rem;color:var(--muted)}
+.radios{display:flex;gap:16px;flex-wrap:wrap;padding:8px 0}
+.radios label{display:flex;align-items:center;gap:6px;font-weight:500;margin:0}
+.radios input{width:auto}
+.photo{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pv{width:110px;height:130px;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:.8rem;text-align:center;background:var(--inp)}
+.pv img{width:100%;height:100%;object-fit:cover}
+.photo input{flex:1;min-width:200px}
+.btns{display:flex;gap:12px;margin-top:24px}
+button{flex:1;padding:12px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--teal2)}
+.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.primary:hover{background:var(--teal2)}
+.ghost{background:transparent;color:var(--teal2)}
+#done{display:none;text-align:center}
+#done img{width:110px;height:130px;object-fit:cover;border-radius:10px;border:3px solid var(--teal2)}
+#done table{margin:14px auto;text-align:left;border-collapse:collapse;max-width:100%}
+#done td{padding:5px 12px;border-bottom:1px solid var(--line)}#done td:first-child{color:var(--muted)}
+nav{margin-top:12px;display:flex;gap:8px;justify-content:center}
+nav a{color:#fff;text-decoration:none;padding:6px 18px;border-radius:20px;border:1px solid rgba(255,255,255,.5);font-size:.9rem}
+nav a.on{background:#fff;color:var(--teal)}
+.card{background:var(--card);border-radius:14px;padding:24px;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+.pvw{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.pvw img,.th{width:110px;height:130px;object-fit:cover;border-radius:10px;border:3px solid var(--teal2)}
+.pvw table{border-collapse:collapse;text-align:left}.pvw td{padding:6px 12px;border-bottom:1px solid var(--line)}.pvw td:first-child{color:var(--muted)}
+.ok{color:var(--ok);font-size:1.2rem;font-weight:700;margin:0 0 14px;text-align:center}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.tools button{flex:1;min-width:150px}
+.tw{overflow-x:auto;margin-top:14px}table.dt{border-collapse:collapse;width:100%;font-size:.85rem}
+.dt th{background:var(--teal);color:#fff;text-align:left;padding:8px;white-space:nowrap}.dt td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dt img{width:36px;height:42px;object-fit:cover;border-radius:4px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.stat{flex:1;min-width:110px;background:var(--bg);border-radius:10px;padding:10px;text-align:center}.stat b{display:block;font-size:1.4rem;color:var(--teal2)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bar input{flex:1;min-width:160px}.bar button{flex:0 0 auto;padding:10px 16px}
+.del{background:none;border:0;color:var(--err);cursor:pointer;padding:2px 6px;flex:0}
+.note{font-size:.8rem;color:var(--muted);margin-top:10px}
+@media print{header,.tools,nav{display:none}body{background:#fff}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}form{padding:18px}}
+</style>
+</head>
+<body>
+<header><h1>Job Requirement Portal</h1><p>Candidate registration – fill in your details to apply</p>
+<nav><a href="#apply" id="na">Apply</a><a href="#admin" id="nb">Admin</a></nav></header>
+<main>
+<form id="f" novalidate hidden>
+<h2>Personal details</h2>
+<div class="grid">
+ <div class="field full"><label for="name">Full name <span>*</span></label><input id="name" autocomplete="name" placeholder="e.g. Priya Raman"><div class="msg"></div></div>
+ <div class="field"><label for="age">Age <span>*</span></label><input id="age" type="number" placeholder="18 – 60"><div class="msg"></div></div>
+ <div class="field"><label>Gender <span>*</span></label>
+  <div class="radios"><label><input type="radio" name="g" value="Male">Male</label><label><input type="radio" name="g" value="Female">Female</label><label><input type="radio" name="g" value="Other">Other</label></div><div class="msg"></div></div>
+ <div class="field"><label for="reg">Register number <span>*</span></label><input id="reg" placeholder="e.g. 21MCA1045" maxlength="15"><div class="hint">8–15 letters/digits, no spaces</div><div class="msg"></div></div>
+ <div class="field"><label for="email">Email <span>*</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"><div class="msg"></div></div>
+</div>
+<h2>Education &amp; job preference</h2>
+<div class="grid">
+ <div class="field"><label for="deg">Degree <span>*</span></label><select id="deg"><option value="">Select degree</option><option>MCA</option><option>BCA</option><option>MSc Computer Science</option><option>BSc Computer Science</option></select><div class="msg"></div></div>
+ <div class="field"><label for="role">Job role <span>*</span></label><select id="role"><option value="">Select role</option><option>Developer</option><option>Analyst</option><option>Tester</option><option>Software Engineer</option><option>Architect</option></select><div class="msg"></div></div>
+ <div class="field full"><label for="co">Preferred company <span>*</span></label><select id="co"><option value="">Select company</option><option>Zoho</option><option>Google</option><option>Infosys</option><option>Microsoft</option></select><div class="msg"></div></div>
+</div>
+<h2>Photograph</h2>
+<div class="field"><div class="photo"><div class="pv" id="pv">No photo</div>
+ <div style="flex:1;min-width:200px"><label for="ph">Upload photo <span>*</span></label><input id="ph" type="file" accept="image/jpeg,image/png"><div class="hint">JPG or PNG, maximum 500 KB</div><div class="msg"></div></div></div></div>
+<div class="msg" id="serr" style="text-align:center;font-weight:600"></div>
+<div class="btns"><button type="reset" class="ghost" id="rs">Reset</button><button type="submit" class="primary">Submit application</button></div>
+</form>
+<section id="done" class="card" hidden></section>
+<section id="login" class="card" hidden><h2>Admin login</h2>
+<div class="grid"><div class="field full"><label for="au">Username</label><input id="au" autocomplete="username"></div>
+<div class="field full"><label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password"><div class="msg" id="lm"></div></div></div>
+<div class="btns"><button class="primary" id="lb" type="button">Sign in</button></div></section>
+<section id="dash" class="card" hidden><div class="bar"><h2 style="margin:0;border:0;flex:1">Admin dashboard</h2><button class="ghost" id="lo" type="button">Log out</button></div>
+<div class="stats" id="st"></div>
+<div class="bar"><input id="q" placeholder="Search name, reg no, email, company…"><button class="primary" id="csv" type="button">Download CSV</button></div>
+<div class="tw"><table class="dt" id="dt"></table></div><p class="note" id="dn"></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const rules={
+ name:v=>!v?"Name is required":!/^[A-Za-z][A-Za-z .'-]{1,49}$/.test(v)?"Use letters only (2–50 characters)":"",
+ age:v=>!v?"Age is required":(!Number.isInteger(+v)||v<18||v>60)?"Age must be a whole number from 18 to 60":"",
+ reg:v=>!v?"Register number is required":!/^[A-Za-z0-9]{8,15}$/.test(v)?"Enter 8–15 letters/digits, no spaces":"",
+ email:v=>!v?"Email is required":!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v)?"Enter a valid email address":"",
+ deg:v=>v?"":"Please select a degree",
+ role:v=>v?"":"Please select a job role",
+ co:v=>v?"":"Please select a company"
+};
+function show(el,m){const f=el.closest('.field');f.querySelector('.msg').textContent=m;f.classList.toggle('bad',!!m);f.classList.toggle('good',!m&&el.value!=="")}
+function chk(id){const el=$(id),m=rules[id](el.value.trim());show(el,m);return !m}
+Object.keys(rules).forEach(id=>{$(id).addEventListener('blur',()=>chk(id));$(id).addEventListener('input',()=>{if($(id).closest('.field').classList.contains('bad'))chk(id)});$(id).addEventListener('change',()=>chk(id))});
+function chkG(){const ok=!!document.querySelector('input[name=g]:checked');const f=document.querySelector('input[name=g]').closest('.field');f.classList.toggle('bad',!ok);f.querySelector('.msg').textContent=ok?"":"Please select a gender";return ok}
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',chkG));
+let photoURL="";
+function chkP(){const el=$('ph'),file=el.files[0];let m="";
+ if(!file)m="Photograph is required";
+ else if(!['image/jpeg','image/png'].includes(file.type))m="Only JPG or PNG files are allowed";
+ else if(file.size>500*1024)m="File is "+Math.round(file.size/1024)+" KB – must be 500 KB or less";
+ el.closest('.field').querySelector('.msg').textContent=m;el.closest('.field').classList.toggle('bad',!!m);
+ if(m){el.value="";$('pv').textContent="No photo";photoURL=""}
+ else{const r=new FileReader();r.onload=e=>{photoURL=e.target.result;$('pv').innerHTML='<img alt="Preview" src="'+photoURL+'">'};r.readAsDataURL(file)}
+ return !m}
+$('ph').addEventListener('change',chkP);
+$('rs').addEventListener('click',()=>setTimeout(()=>{document.querySelectorAll('.field').forEach(f=>{f.classList.remove('bad','good');f.querySelector('.msg').textContent=""});$('pv').textContent="No photo";photoURL=""},0));
+const SHEET_URL="https://script.google.com/macros/s/AKfycbwpata8sS3_J8mSuWezdU7onc5ztZpLAWnhY-BB2N2Li5K0UqmN90P4vDTlVgkpJcdK/exec";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLS=[["id","Application ID"],["name","Name"],["age","Age"],["gender","Gender"],["reg","Register no."],["email","Email"],["degree","Degree"],["role","Job role"],["company","Company"],["at","Submitted at"]];
+const fmt=t=>new Date(t).toLocaleString();
+function csvOf(rows){const c=v=>{v=String(v??"");if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ return "\ufeff"+[COLS.map(x=>c(x[1])).join(","),...rows.map(r=>COLS.map(x=>c(x[0]==="at"?fmt(r.at):r[x[0]])).join(","))].join("\r\n")}
+let rec=null,admin=false,rows=[],cred=null;
+async function api(body){
+ let r,t;
+ try{r=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),redirect:"follow"});t=await r.text()}
+ catch(e){return{ok:false,error:"Network error – could not reach Google Sheets. Check internet, and that the Web App access is set to 'Anyone' (details: "+e.message+")"}}
+ try{return JSON.parse(t)}
+ catch(e){return{ok:false,error:"Backend replied with a non-JSON page. Redeploy the Apps Script as Web app (Execute as: Me, Access: Anyone) with a New version."}}}
+function save(name,data,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}catch(e){}}
+function thumb(file){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas');c.width=300;c.height=360;const x=c.getContext('2d');
+ const r=Math.max(300/im.width,360/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(300-w)/2,(360-h)/2,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};im.onerror=()=>res("");im.src=u})}
+function preview(r){const rowsH=COLS.slice(1).map(x=>'<tr><td>'+x[1]+'</td><td>'+esc(x[0]==="at"?fmt(r.at):r[x[0]])+'</td></tr>').join('');
+ $('done').innerHTML='<p class="ok">✔ Application submitted – ID '+esc(r.id)+'</p><h2>Preview</h2><div class="pvw">'+(r.photo?'<img alt="Candidate photo" src="'+r.photo+'">':'')+'<table>'+rowsH+'</table></div>'+
+ '<h2>Download</h2><div class="tools"><button class="primary" id="d1" type="button">Acknowledgement (HTML)</button><button class="primary" id="d2" type="button">My data (CSV)</button><button class="ghost" id="d3" type="button">Print</button><button class="ghost" id="d4" type="button">New application</button></div>';
+ $('d1').onclick=()=>save('application-'+r.id+'.html','<!DOCTYPE html><meta charset="utf-8"><title>Acknowledgement</title><body style="font-family:Arial;max-width:560px;margin:30px auto"><h2 style="color:#0b4f54">Job Requirement Portal – Acknowledgement</h2>'+(r.photo?'<img src="'+r.photo+'" width="110" style="float:right;border:2px solid #0b4f54">':'')+'<table cellpadding="6">'+COLS.map(x=>'<tr><td><b>'+x[1]+'</b></td><td>'+esc(x[0]==="at"?fmt(r.at):r[x[0]])+'</td></tr>').join('')+'</table><p>Keep this page as proof of your application.</p>','text/html');
+ $('d2').onclick=()=>save('application-'+r.id+'.csv',csvOf([r]),'text/csv');
+ $('d3').onclick=()=>window.print();$('d4').onclick=()=>{$('f').reset();$('rs').click();route('#apply')}}
+$('f').addEventListener('submit',async e=>{e.preventDefault();
+ const results=[...Object.keys(rules).map(chk),chkG(),chkP()];
+ if(results.includes(false)){const b=document.querySelector('.field.bad');if(b)b.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const btn=e.submitter;btn.disabled=true;btn.textContent="Saving to Google Sheets…";
+ const r={name:$('name').value.trim(),age:+$('age').value,gender:document.querySelector('input[name=g]:checked').value,reg:$('reg').value.trim().toUpperCase(),email:$('email').value.trim(),degree:$('deg').value,role:$('role').value,company:$('co').value,photo:await thumb($('ph').files[0])};
+ const res=await api({action:"submit",data:r});
+ btn.disabled=false;btn.textContent="Submit application";
+ if(!res.ok){const m=document.getElementById('serr');m.textContent=res.error||"Submission failed";m.scrollIntoView({behavior:'smooth',block:'center'});return}
+ document.getElementById('serr').textContent="";
+ r.id=res.id;r.at=res.at;rec=r;preview(r);show_('done');window.scrollTo({top:0,behavior:'smooth'})});
+function show_(id){["f","done","login","dash"].forEach(x=>$(x).hidden=x!==id)}
+function draw(){const q=$('q').value.toLowerCase();rows.sort((a,b)=>b.at-a.at);
+ const f=rows.filter(r=>!q||[r.name,r.reg,r.email,r.company,r.role,r.degree].join(' ').toLowerCase().includes(q));
+ const top=k=>{const m={};rows.forEach(r=>m[r[k]]=(m[r[k]]||0)+1);const e=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:"–"};
+ $('st').innerHTML='<div class="stat"><b>'+rows.length+'</b>Applications</div><div class="stat"><b>'+esc(top('company'))+'</b>Top company</div><div class="stat"><b>'+esc(top('role'))+'</b>Top role</div><div class="stat"><b>'+esc(top('degree'))+'</b>Top degree</div>';
+ $('dt').innerHTML='<tr><th>Photo</th>'+COLS.map(x=>'<th>'+x[1]+'</th>').join('')+'<th></th></tr>'+(f.length?f.map(r=>'<tr><td>'+(r.photo?'<img alt="" src="'+esc(r.photo)+'">':'')+'</td>'+COLS.map(x=>'<td>'+esc(x[0]==="at"?fmt(r.at):r[x[0]])+'</td>').join('')+'<td><button class="del" data-id="'+esc(r.id)+'" title="Delete" type="button">✕</button></td></tr>').join(''):'<tr><td colspan="12" style="text-align:center;padding:20px">No applications found</td></tr>');
+ $('dn').textContent='Data is read live from your Google Sheet.'}
+async function loadRows(){$('dn').textContent="Loading…";const res=await api({action:"list",user:cred.u,pass:cred.p});
+ if(!res.ok){$('dn').textContent=res.error||"Could not load data";return}rows=res.rows;draw()}
+$('q').oninput=draw;
+$('dt').onclick=async e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id||!confirm('Delete this application from the sheet?'))return;
+ const res=await api({action:"delete",user:cred.u,pass:cred.p,id});if(res.ok)loadRows();else alert(res.error||"Delete failed")};
+$('csv').onclick=()=>{if(!rows.length){alert('No data to download');return}save('applications-'+new Date().toISOString().slice(0,10)+'.csv',csvOf(rows),'text/csv')};
+async function login(){const u=$('au').value.trim(),p=$('ap').value;if(!u||!p){$('lm').textContent="Enter username and password";return}
+ $('lm').textContent="Checking…";const res=await api({action:"list",user:u,pass:p});
+ if(!res.ok){$('lm').textContent=res.error||"Invalid username or password";return}
+ cred={u,p};admin=true;rows=res.rows;$('lm').textContent="";$('ap').value="";route('#admin');draw()}
+$('lb').onclick=login;$('ap').addEventListener('keydown',e=>{if(e.key==="Enter")login()});
+$('lo').onclick=()=>{admin=false;cred=null;rows=[];route('#admin')};
+function route(h){if(location.hash!==h)location.hash=h;else go()}
+function go(){const h=location.hash==="#admin"?"admin":"apply";$('na').classList.toggle('on',h==="apply");$('nb').classList.toggle('on',h==="admin");
+ if(h==="apply")show_("f");else if(admin){show_("dash");draw()}else show_("login")}
+window.addEventListener('hashchange',go);go();
+</script>
+</body>
+</html>
